@@ -53,6 +53,19 @@
   ],
   "software": [
     {
+      "title": "StoryMakerQt",
+      "repo": "StoryMakerQt",
+      "repo_url": "https://github.com/Grojman/StoryMakerQt",
+      "website": "https://grojman.github.io/StoryMakerQt/",
+      "pages": null,
+      "description": "A writing studio for novelists: manuscript, characters, locations, timeline, plots and notes in one place. Windows and Linux.",
+      "language": "C++",
+      "stars": 0,
+      "status": "released",
+      "updated": "2026-12-02T12:16:04Z",
+      "topics": []
+    },
+    {
       "title": "DRIVE-C-S-Backend",
       "repo": "DRIVE-C-S-Backend",
       "repo_url": "https://github.com/Grojman/DRIVE-C-S-Backend",
@@ -269,6 +282,12 @@
       "url": "https://github.com/Grojman",
       "items": [
         {
+          "title": "StoryMakerQt",
+          "url": "https://github.com/Grojman/StoryMakerQt",
+          "date": "2026-12-02T12:16:04Z",
+          "description": "A writing studio for novelists: manuscript, characters, locations, timeline, plots and notes in one place. Windows and Linux."
+        },
+        {
           "title": "DRIVE-C-S-Backend",
           "url": "https://github.com/Grojman/DRIVE-C-S-Backend",
           "date": "2026-11-30T09:37:20Z",
@@ -290,12 +309,6 @@
           "title": "GInspectorAdvanced",
           "url": "https://github.com/Grojman/GInspectorAdvanced",
           "date": "2026-11-13T09:12:01Z",
-          "description": null
-        },
-        {
-          "title": "WizardWarClient",
-          "url": "https://github.com/Grojman/WizardWarClient",
-          "date": "2026-11-02T19:25:57Z",
           "description": null
         }
       ]
@@ -418,5 +431,5 @@
       ]
     }
   },
-  "generated_at": "2026-11-30T19:07:34+00:00"
+  "generated_at": "2026-12-03T07:12:26+00:00"
 }

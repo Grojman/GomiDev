@@ -53,6 +53,19 @@
   ],
   "software": [
     {
+      "title": "JuegoMermelada",
+      "repo": "JuegoMermelada",
+      "repo_url": "https://github.com/Grojman/JuegoMermelada",
+      "website": null,
+      "pages": null,
+      "description": null,
+      "language": null,
+      "stars": 0,
+      "status": "released",
+      "updated": "2026-12-06T11:00:43Z",
+      "topics": []
+    },
+    {
       "title": "StoryMakerQt",
       "repo": "StoryMakerQt",
       "repo_url": "https://github.com/Grojman/StoryMakerQt",
@@ -282,6 +295,12 @@
       "url": "https://github.com/Grojman",
       "items": [
         {
+          "title": "JuegoMermelada",
+          "url": "https://github.com/Grojman/JuegoMermelada",
+          "date": "2026-12-06T11:00:43Z",
+          "description": null
+        },
+        {
           "title": "StoryMakerQt",
           "url": "https://github.com/Grojman/StoryMakerQt",
           "date": "2026-12-04T18:25:52Z",
@@ -304,12 +323,6 @@
           "url": "https://github.com/Grojman/FolderMapping",
           "date": "2026-11-23T09:23:21Z",
           "description": "A javascript project to create an image of a file tree from a dropped folder"
-        },
-        {
-          "title": "GInspectorAdvanced",
-          "url": "https://github.com/Grojman/GInspectorAdvanced",
-          "date": "2026-11-13T09:12:01Z",
-          "description": null
         }
       ]
     },
@@ -431,5 +444,5 @@
       ]
     }
   },
-  "generated_at": "2026-12-05T15:34:50+00:00"
+  "generated_at": "2026-12-06T15:37:33+00:00"
 }

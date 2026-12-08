@@ -59,10 +59,10 @@
       "website": null,
       "pages": null,
       "description": null,
-      "language": null,
+      "language": "GDScript",
       "stars": 0,
       "status": "released",
-      "updated": "2026-12-06T11:00:43Z",
+      "updated": "2026-12-08T17:26:47Z",
       "topics": []
     },
     {
@@ -297,7 +297,7 @@
         {
           "title": "JuegoMermelada",
           "url": "https://github.com/Grojman/JuegoMermelada",
-          "date": "2026-12-06T11:00:43Z",
+          "date": "2026-12-08T17:26:47Z",
           "description": null
         },
         {
@@ -444,5 +444,5 @@
       ]
     }
   },
-  "generated_at": "2026-12-06T15:37:33+00:00"
+  "generated_at": "2026-12-08T18:19:28+00:00"
 }

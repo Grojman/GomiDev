@@ -281,15 +281,6 @@
       "status": "released",
       "updated": "2023-06-06T11:40:24Z",
       "topics": []
-    },
-    {
-      "title": "StoryMaker",
-      "repo": "StoryMaker",
-      "repo_url": "https://github.com/Grojman/StoryMaker",
-      "description": {
-        "es": "Un editor de texto para novelistas donde puedes organizar toda la información de tu histoira. Convierte tus proyectos en PDF's o Ebooks que puedas publicar directamente. Pensado para funcionar únicamente en Windows.",
-        "en": "A text editor for novelists where you can organize all the information of your story. Convert your projects into PDFs or Ebooks that you can publish directly. Designed to work only on Windows."
-      }
     }
   ],
   "books": [
@@ -486,5 +477,5 @@
       ]
     }
   },
-  "generated_at": "2026-12-20T12:10:22+00:00"
+  "generated_at": "2026-12-22T10:33:49+00:00"
 }

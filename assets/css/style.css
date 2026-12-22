@@ -519,6 +519,7 @@ body.loading:not(.ready) #footer {
 .pf-youtube { --accent: var(--c-red); }
 .pf-instagram { --accent: var(--c-magenta); }
 .pf-tiktok { --accent: var(--c-cyan); }
+.pf-itch { --accent: var(--c-orange); }
 .pf-github { --accent: var(--c-blue); }
 
 .rule {

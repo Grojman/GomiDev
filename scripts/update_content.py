@@ -15,6 +15,7 @@ Optional environment variables (set them as repository secrets):
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -186,6 +187,37 @@ def fetch_itch_games(cfg: dict) -> list[dict]:
     return games
 
 
+def fetch_itch_profile(cfg: dict) -> list[dict]:
+    """Games shown on the public itch.io profile (own games and collaborations). Needs no API key."""
+    user = username(cfg["itch"].get("user"), r"([\w-]+)\.itch\.io")
+    if not user:
+        log("itch.io profile: no user configured, skipping")
+        return []
+    page = http_get(f"https://{user}.itch.io/").decode("utf-8", "ignore")
+    games = []
+    for cell in re.split(r'<div[^>]*class="game_cell[ "]', page)[1:]:
+        title = re.search(r'<a\b(?=[^>]*class="title game_link")[^>]*href="([^"]+)"[^>]*>([^<]+)</a>', cell)
+        if not title:
+            continue
+        text = re.search(r'class="game_text"[^>]*>([^<]*)<', cell)
+        cover = re.search(r'data-lazy_src="([^"]+)"', cell)
+        games.append(
+            {
+                "title": html.unescape(title[2]).strip(),
+                "url": html.unescape(title[1]),
+                "description": (html.unescape(text[1]).strip() or None) if text else None,
+                "ascii": cover[1] if cover else None,
+            }
+        )
+    if not games:  # layout change or block page: keep the previous data
+        raise RuntimeError("no games found on the itch.io profile page")
+    games = games[: cfg["limits"].get("itch", 6)]
+    for game in games:
+        game["ascii"] = ascii_from_url(html.unescape(game["ascii"])) if game["ascii"] else None
+    log(f"itch.io profile: {len(games)} games")
+    return games
+
+
 def resolve_youtube_channel(cfg: dict) -> str | None:
     yt = cfg["youtube"]
     if yt.get("channel_id"):
@@ -193,8 +225,8 @@ def resolve_youtube_channel(cfg: dict) -> str | None:
     handle = (yt.get("handle") or "").lstrip("@")
     if not handle:
         return None
-    html = http_get(f"https://www.youtube.com/@{handle}", {"Accept-Language": "en"}).decode("utf-8", "ignore")
-    match = re.search(r'"(?:channelId|externalId)":"(UC[\w-]{22})"', html)
+    page = http_get(f"https://www.youtube.com/@{handle}", {"Accept-Language": "en"}).decode("utf-8", "ignore")
+    match = re.search(r'"(?:channelId|externalId)":"(UC[\w-]{22})"', page)
     if not match:
         raise RuntimeError(f"could not resolve channel id for @{handle}; set youtube.channel_id in config.json")
     return match.group(1)
@@ -312,6 +344,28 @@ def merge_entries(base: list[dict], extra: list[dict]) -> list[dict]:
     return result
 
 
+def github_repo_name(entry: dict, user: str) -> str | None:
+    """Lowercase name of the `user` repo an entry points to, or None (no repo, or a repo of another owner)."""
+    if url := entry.get("repo_url"):
+        match = re.search(r"github\.com/([\w.-]+)/([\w.-]+)", url)
+        if not match or match[1].lower() != user.lower():
+            return None
+        return match[2].lower().removesuffix(".git")
+    return entry["repo"].lower() if entry.get("repo") else None
+
+
+def only_public(entries: list[dict], public: set[str], user: str) -> list[dict]:
+    """Drop manual entries whose GitHub repo is not public. Entries without a repo are kept."""
+    result = []
+    for entry in entries:
+        name = github_repo_name(entry, user)
+        if name and name not in public:
+            log(f"config: hiding '{entry.get('title') or name}' (repo {name} is not public)")
+        else:
+            result.append(entry)
+    return result
+
+
 def sort_by_date(items: list[dict]) -> list[dict]:
     return sorted(items, key=lambda e: e.get("updated") or "", reverse=True)
 
@@ -339,6 +393,7 @@ def main() -> None:
 
     repos = attempt("github", lambda: fetch_github_repos(cfg), None)
     if repos is not None:
+        public = {r["name"].lower() for r in repos}
         gh_games, gh_software = split_repos(cfg, repos)
         log(f"github: {len(repos)} repos -> {len(gh_games)} games, {len(gh_software)} software")
         recent = [
@@ -350,16 +405,18 @@ def main() -> None:
         gh_games = [g for g in previous.get("games", []) if g.get("repo")]
         gh_software = [s for s in previous.get("software", []) if s.get("repo")]
         recent = prev_media.get("github", {}).get("items", [])
+        public = {e["repo"].lower() for e in gh_games + gh_software}  # last known public repos
 
     itch_games = attempt("itch", lambda: fetch_itch_games(cfg), [g for g in previous.get("games", []) if g.get("itch") and not g.get("repo")])
+    itch_feed = attempt("itch profile", lambda: fetch_itch_profile(cfg), prev_media.get("itch", {}).get("items", []))
     videos = attempt("youtube", lambda: fetch_youtube(cfg), prev_media.get("youtube", {}).get("items", []))
     posts = attempt("instagram", lambda: fetch_instagram(cfg), prev_media.get("instagram", {}).get("items", []))
     tiktoks = attempt("tiktok", lambda: fetch_tiktok(cfg), prev_media.get("tiktok", {}).get("items", []))
 
-    games = merge_entries(merge_entries(gh_games, itch_games), cfg.get("games", []))
-    software = merge_entries(gh_software, cfg.get("software", []))
-
     gh_user = cfg["github"]["user"]
+    games = merge_entries(merge_entries(gh_games, itch_games), only_public(cfg.get("games", []), public, gh_user))
+    software = merge_entries(gh_software, only_public(cfg.get("software", []), public, gh_user))
+
     yt = cfg["youtube"]
     yt_url = (
         f"https://www.youtube.com/@{yt['handle'].lstrip('@')}"
@@ -387,6 +444,7 @@ def main() -> None:
             "youtube": {"url": yt_url, "items": videos},
             "instagram": {"url": f"https://www.instagram.com/{ig_user}/" if ig_user else None, "items": posts},
             "tiktok": {"url": f"https://www.tiktok.com/@{tt_user}" if tt_user else None, "items": tiktoks},
+            "itch": {"url": f"https://{itch_user}.itch.io" if itch_user else None, "items": itch_feed},
         },
     }
 

@@ -348,7 +348,7 @@
     const media = data.media || {};
     return (
       cmd(t("media.cmd")) +
-      ["youtube", "instagram", "tiktok", "github"]
+      ["youtube", "instagram", "tiktok", "itch", "github"]
         .map((platform) => {
           const feed = media[platform] || {};
           const items = feed.items || [];
@@ -374,7 +374,7 @@
                 )
                 .join("") +
               `</div>`;
-          return rule(platform, `pf-${platform}`) + body;
+          return rule(platform === "itch" ? "itch.io" : platform, `pf-${platform}`) + body;
         })
         .join("")
     );

@@ -35,6 +35,8 @@ favicon.svg, favicon.ico, favicon-192.png  search-result / browser-tab icon (SVG
   it "in development". Entries in `config.json` → `games` are merged with the automatic ones
   (matched by `repo`, `itch` URL or `title`) so you can add an itch.io link, website, status or a
   bilingual description.
+- **Private repos** are never shown: a `games`/`software` entry in `config.json` whose `repo` is not public is
+  hidden until the repo is made public. Entries without `repo`/`repo_url` are always shown.
 - **Books**: `config.json` → `books`, with `status` `"writing"` or `"published"` and the Amazon `url`.
   (Amazon has no public API for author pages, so books are listed manually.)
 - **Logo**: replace `logo.png`; the updater re-converts it to ASCII.
@@ -63,7 +65,8 @@ to ASCII, commits `data/content.json` if anything changed and deploys the site.
 |-----------|-------------------------------------------------------------------------------|
 | GitHub    | nothing (uses the built-in `GITHUB_TOKEN`)                                    |
 | YouTube   | `youtube.handle` or `youtube.channel_id` in `config.json` (public RSS feed)   |
-| itch.io   | repository secret `ITCH_API_KEY` (itch.io → Settings → API keys)              |
+| itch.io (Media) | `itch.user` in `config.json` (reads the public profile page)            |
+| itch.io (Games) | repository secret `ITCH_API_KEY` (itch.io → Settings → API keys)        |
 | Instagram | repository secret `INSTAGRAM_TOKEN` (see below)                               |
 | TikTok    | secrets `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN`   |
 
